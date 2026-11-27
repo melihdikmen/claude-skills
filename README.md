@@ -1,20 +1,20 @@
 # claude-skills
 
-Claude (claude.ai / Claude Code) için yazdığım skill'ler.
+Skills I've written for Claude (claude.ai and Claude Code).
 
-## Skill'ler
+## Skills
 
-| Skill | Ne yapar |
+| Skill | What it does |
 |---|---|
-| [`fde-proje-plani`](skills/fde-proje-plani/SKILL.md) | Yeni bir AI projesine Forward Deployed Engineer gibi başlamak için: önce en fazla 10 soru sorup ihtiyacı netleştirir, sonra 16 başlıklı bir FDE kontrol listesine göre (problem ve metrik, RICE, baseline, mimari, context layer, model seçimi, eval, otonomi/HITL, güvenlik, güvenilirlik, gözlemlenebilirlik, deployment/AgentCore, sorumlu AI, devir, fazlar, açık sorular) `PROCESS.md` planı yazar. |
+| [`fde-project-plan`](skills/fde-project-plan/SKILL.md) | Starts a new AI project the way a Forward Deployed Engineer would: first asks up to 10 questions to clarify the real need, then writes a `PROCESS.md` plan following a 16-section FDE checklist (problem and metrics, RICE, baseline, architecture, context layer, model selection, evals, autonomy/HITL, security, reliability, observability, deployment/AgentCore, responsible AI, handover, phases, open questions). |
 
-## Kullanım
+## Usage
 
-- **claude.ai:** Skill klasörünü zip'leyip *Settings → Capabilities → Skills* bölümünden yükleyin.
-- **Claude Code:** Klasörü `~/.claude/skills/` (kişisel) veya projede `.claude/skills/` altına kopyalayın.
+- **claude.ai:** Zip the skill folder and upload it under *Settings → Capabilities → Skills*.
+- **Claude Code:** Copy the folder to `~/.claude/skills/` (personal) or to `.claude/skills/` inside a project.
 
-Ardından sohbette `/fde-proje-plani` yazarak ya da "yeni bir AI projesine başlıyorum" diyerek tetikleyebilirsiniz.
+Then trigger it by typing `/fde-project-plan` or by saying something like "I'm starting a new AI project".
 
-## Arka plan
+## Background
 
-`fde-proje-plani`, Ed Donner'ın *AI FDE: The Forward Deployed Engineer & Agentic AI Architect* kursundan aldığım notlardan ve kendi projelerimden çıkardığım kontrol listesine dayanıyor.
+`fde-project-plan` is based on the checklist I distilled from my notes on Ed Donner's *AI FDE: The Forward Deployed Engineer & Agentic AI Architect* course and from my own projects.
