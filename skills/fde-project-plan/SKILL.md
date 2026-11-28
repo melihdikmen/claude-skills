@@ -1,32 +1,29 @@
 ---
 name: "fde-project-plan"
-description: "Use when starting a new customer or company AI project: asks questions first to clarify the real need, then writes SPEC, PLAN, a change brief per later capability, PROCESS and STATUS, covering every topic of the AI FDE checklist (evals, architecture, multi-agent, RAG, memory, durable state, HITL, self-improvement, security, deployment, AgentCore, handover)."
+description: "Use when starting a new customer or company AI project: asks questions first to clarify the real need, then writes CLAUDE.md, docs/SPEC.md, docs/PLAN.md (topic table, roadmap, phases) and docs/STATUS.md, covering every topic of the AI FDE checklist (evals, architecture, multi-agent, RAG, memory, durable state, HITL, self-improvement, security, deployment, AgentCore, handover)."
 ---
 
 # FDE project plan
 
 This skill starts a new AI project the way a Forward Deployed Engineer would, before any code is written. Goal: understand the customer's real need, set measurable success criteria, choose the simplest architecture that works, and produce a plan that is safe, measurable and can be handed over.
 
-The goal is to move through an AI project without skipping anything. The project is delivered the way the AI FDE course project was: a **first release** (a small pilot that works end to end), then **one change at a time** for each capability that is added later (e.g. a swarm, durable approvals, security, an improver, a managed runtime, a copilot). The skill writes these files:
+The goal is to move through an AI project without skipping anything, with as few documents as a real project would have. The project is delivered the way the AI FDE course project was: a **first release** (a small pilot that works end to end), then **one change at a time** for each capability the customer asks for later. By default the skill writes four files:
 
 | File | What it holds |
 |---|---|
-| `docs/SPEC.md` | The product as it is now: what it does, its rules, what users see, the success criteria, what is "Not for now". Updated after every change |
-| `docs/PLAN.md` | The first release: short summary, the **topic status table** (every topic below, none left out), 5–6 phases with verifiable success criteria, open questions and risks. Once finished it stays as it is |
-| `docs/<TOPIC>.md` | A **change brief** for each topic that is Use or Decide and is not part of the first release (e.g. `SWARM.md`, `DURABLE.md`, `SECURE.md`, `IMPROVE.md`), in the template of Step 5 |
-| `docs/PLAN_<TOPIC>.md` | The plan for that change, written when it is started and ticked off there |
-| `docs/TECH_STACK.md` | The chosen stack and why; updated when it changes |
-| `docs/CODE_STANDARDS.md` | Simplicity rules and the module boundaries the design depends on |
-| `docs/BRAND.md` | Fonts, colors, surfaces, tone; only if there is a UI |
-| `PROCESS.md` | How the coding agent works on this repo: setup, checks, the plan-then-implement protocol, rules. It is not the plan |
-| `docs/STATUS.md` | Where every release and change stands; updated at the end of every phase |
+| `CLAUDE.md` (or the coding agent's equivalent) | How the coding agent works on this repo: setup and checks, plan-then-implement, rules, code standards, the stack, the brand if there is a UI, teaching mode if the user is learning |
+| `docs/SPEC.md` | The product as it is now: what it does, its rules, what users see, the success criteria, "Not for now". Updated after every change |
+| `docs/PLAN.md` | The **topic status table** (every topic below, none left out), the **roadmap** (one line per later change: what the customer wants, which topics it covers), and the phases of the change being worked on now |
+| `docs/STATUS.md` | Where every change stands, the measurements, and **notes from the last build** for the next change |
+
+Later changes get no documents up front: when one starts, its plan is written from its roadmap line, the user's answers and the notes from the last build, and it replaces the phases in `docs/PLAN.md` (the old phases stay in git history). In a real project the customer's request for that change lives in their ticketing tool, not the repo. Documents a change itself delivers (e.g. `SECURITY.md`, `HANDOVER.md`, `RESPONSIBLE_AI.md`) are written by that change. Split into more files (a brief and a plan per change, separate standards or stack files) only if the user asks for it, e.g. to mirror the course.
 
 Every topic in Step 3 gets a row in the status table with one of:
-- **Use**: in scope; name the release or change (and phase) and link its file.
-- **Not needed**: one line of reason (e.g. "No RAG: all facts fit in the prompt"); no file.
+- **Use**: in scope; name the release or change (and phase).
+- **Not needed**: one line of reason (e.g. "No RAG: all facts fit in the prompt").
 - **Decide during development**: name where and the measurement or signal that will settle it (e.g. "Agentic RAG: decide in the RAG phase if recall@5 on hard questions < 0.8").
 
-Skipping a topic silently is not allowed. The plan does not have to settle every topic up front; deciding while building with the coding agent is fine, as long as the decision is recorded. Splitting work into briefs and plans lets the coding agent read only what a change needs, which keeps its context small.
+Skipping a topic silently is not allowed. The plan does not have to settle every topic up front; deciding while building with the coding agent is fine, as long as the decision is recorded.
 
 ## Working rules
 
@@ -61,7 +58,7 @@ In order of priority:
 
 ## Step 3: Work through every topic
 
-For each topic below decide its status, with the decision **and its reasoning**; mark unknowns as "Open question". Topics that belong to the first release go into `docs/PLAN.md` and `docs/SPEC.md`; topics added later get a change brief (Step 5). Topics 1–3 always go into the summary.
+For each topic below decide its status, with the decision **and its reasoning**; mark unknowns as "Open question". Topics that belong to the first release go into `docs/SPEC.md` and the first release's phases; topics added later go into the roadmap. Topics 1–3 always go into the summary.
 
 ### 1. Problem, users and success criteria
 - Problem statement, users, current workflow
@@ -217,53 +214,37 @@ For each topic below decide its status, with the decision **and its reasoning**;
 - Handover: knowledge transfer, joint measurement against the success criteria, ownership, escalation path; the customer must run the system without you (runbook / HANDOVER.md)
 - Adoption: training, champions, proof of accuracy, openness about usage; it must look and work like the enterprise software the managers already trust. If nobody uses it, the project failed
 - Feedback to your own company: product gaps and reusable work
-- Between changes, each brief carries **notes from the last build**: where things are in the code and the traps found, so the next change starts informed
+- Between changes, `docs/STATUS.md` carries **notes from the last build**: where things are in the code and the traps found, so the next change starts informed
 
-## Step 4: Write docs/PLAN.md and the standing documents
+## Step 4: Write docs/SPEC.md
 
-- `docs/SPEC.md`: the product for the first release in the customer's voice: how the work is done today, what the product does, what users need to see, the rules, the success criteria, "Not for now"
-- `docs/PLAN.md`:
-  - **Summary**: problem, users, success criteria and the chosen use case (topics 1–3) in a few lines
-  - **Topic status table**: topic, status, where (first release / which change), link; for Decide topics the measurement that settles it
-  - **Phases**, usually 5 or 6, each building on the last. Each phase has: tasks and what will be learned or decided; success criteria the coding agent can **verify itself**, each a checkbox (tests that pass, commands and their output, API calls and their responses, pages checked in the browser e.g. with the Playwright MCP server, eval scores against a threshold); a **topic review** at its start and end (decide the Decide topics with their measurement, update the table); a commit and an eval run at its end
-  - **Open questions and risks**: owners and due dates; top risks with mitigations
-- `docs/TECH_STACK.md`, `docs/CODE_STANDARDS.md` (keep it simple, comments only when needed, no overly defensive code, the module boundaries the design relies on, e.g. the agent imports nothing from the backend and reaches it only through its client), and `docs/BRAND.md` if there is a UI
+The first release's product in the customer's voice: how the work is done today, what the product does, what users need to see, the rules, the success criteria, "Not for now".
 
-## Step 5: Write a change brief for each later capability
+## Step 5: Write docs/PLAN.md
 
-`docs/<TOPIC>.md`, in the customer's voice, with these headings:
-- **Where we're heading**: why this change, why now, which experiment showed the way
-- **What we found**: what falls short today, measured where possible
-- **What we want** (or **Steps**): numbered; each says what has to be true when it is finished and how it will be checked
-- **Our team's choices**: the technical decisions that are fixed, with reasons
-- **What stays the same**: rules, stack, standards that must not change
-- **What done looks like**: checks green with tests on a stub model for each new behavior, a capped live run on the real model after a reseed, `SPEC.md`, `TECH_STACK.md` and `STATUS.md` describing the product as it now is
-- **Not for now**
-- **Notes from the last build**: filled in when the change before it is finished
-- **Planning**: "Follow PROCESS.md, but write this plan to `docs/PLAN_<TOPIC>.md` and tick it off there", plus the live-run limits
+- **Summary**: problem, users, success criteria, the chosen use case and the baselines (topics 1–3) in a few lines
+- **Topic status table**: topic, status, where (first release / which change), and for Decide topics the measurement that settles it
+- **Roadmap**: one line per later change, in an order where each builds on the last (e.g. pilot → harder work and its harness → swarm and scoreboard → durable approvals → improver and sign-in → security → context layer, memory and gateway → managed runtime → copilot), with what the customer wants and the topics it covers
+- **Phases of the first release**, usually 5 or 6, each building on the last. Each phase has: tasks and what will be learned or decided; success criteria the coding agent can **verify itself**, each a checkbox (tests that pass, commands and their output, API calls and their responses, pages checked in the browser e.g. with the Playwright MCP server, eval scores against a threshold); a **topic review** at its start and end (decide the Decide topics with their measurement, update the table); a commit and an eval run at its end
+- **Open questions and risks**: owners and due dates; top risks with mitigations
 
-Order the changes so each builds on the last (e.g. pilot → harder work and its harness → swarm and scoreboard → durable approvals → improver and sign-in → security → context layer, memory and gateway → managed runtime → copilot). A topic whose status is Decide gets its brief once it is decided Use.
+## Step 6: Write CLAUDE.md
 
-## Step 6: Write PROCESS.md
-
-First decide whether a coding agent (Claude Code, Codex, Cursor or similar) is needed to build this project, and why; do not plan its setup in detail. If one is used, PROCESS.md tells it how to work:
+First decide whether a coding agent (Claude Code, Codex, Cursor or similar) is needed to build this project, and why; do not plan its setup in detail. If one is used, write its instructions file (`CLAUDE.md` for Claude Code, `AGENTS.md` for others) with:
 
 - **Setup and checks**: install and run commands, one command that runs every check (lint, format, type check, unit tests with a coverage floor, end-to-end tests on their own servers and test data), a pre-commit hook. Where parts deploy separately, a check that each imports with only its own dependency group
-- **Planning**: when asked to plan, write the plan file (`docs/PLAN.md`, or the one the brief names), write no code, then stop and wait
-- **Implementing**: when asked to implement, build every phase in order; for each: build with tests, check every criterion and fix what fails, tick the criteria, update `docs/STATUS.md`, commit (the hook runs the checks; fix and commit again if it fails)
-- **Rules**:
-  - tests with every change; tests never call a real model, they use a stub
-  - never lower a threshold, turn off a rule or exclude a file to get a green run; if a rule looks wrong, stop and ask
-  - never `git commit --no-verify`; never push unless asked
-  - do not open the labelled eval / held-out data unless a brief allows it; only seeding code reads it
-  - live runs on the real model only where the plan names them, capped
-  - platform constraints (e.g. scripts must work on Windows)
+- **Planning**: "plan the next change" → take its roadmap line and the notes from the last build, ask what is unclear, replace the phases in `docs/PLAN.md`, write no code, stop and wait
+- **Implementing**: phase by phase; build with tests, check every criterion and fix what fails, tick it, update `docs/STATUS.md`, commit (fix and commit again if the hook fails). When a change is done, update `docs/SPEC.md` and the stack, and write the notes from the last build
+- **Rules**: tests with every change and never on a real model (a stub); never lower a threshold, turn off a rule or exclude a file to get a green run (stop and ask); never `git commit --no-verify`, never push unless asked; don't open the labelled eval / held-out data unless the plan allows it; don't change files owned by the customer's teams; live runs on the real model only where the plan names them, capped, with the expected cost first; platform constraints (e.g. Windows)
+- **Code standards**: keep it simple, comments only when needed, no overly defensive code, the module boundaries the design relies on (e.g. the agent imports nothing from the backend and its client has no route to scores)
+- **Stack** (and the agent inventory as agents arrive) and the **brand** if there is a UI
+- **Teaching mode** if the user is learning: explain each phase and design choice before building, stop after each phase with what to read and one question, wait before the next
 - A human reviews the code even when every check passes
 
 ## Step 7: Write docs/STATUS.md
 
-A table of the first release's phases and of every change (not started / in progress / done), with the date, the key measurements and anything left over. The coding agent keeps it up to date.
+How to run it; a table of the changes (not started / in progress / done) with dates; a measurements table (date, change, set, accuracy, cost and time per task, notes); a "Notes from the last build" section.
 
 ## Step 8: Summarize
 
-After writing the files, give the user at most 5 bullets: the chosen use case, the architecture decision (workflow / single agent / multi-agent and why), the biggest risk, the open questions and the topics left to Decide, the order of the later changes, and the "done" criterion of the first phase. Do not start Phase 1 without approval.
+After writing the files, give the user at most 5 bullets: the chosen use case, the architecture decision (workflow / single agent / multi-agent and why), the biggest risk, the open questions and the topics left to Decide, the roadmap order, and the "done" criterion of the first phase. Do not start Phase 1 without approval.
