@@ -6,7 +6,7 @@ Skills I've written for Claude (claude.ai and Claude Code).
 
 | Skill | What it does |
 |---|---|
-| [`fde-project-plan`](skills/fde-project-plan/SKILL.md) | Starts a new AI project the way a Forward Deployed Engineer would: first asks up to 10 questions to clarify the real need, then writes a `PROCESS.md` plan following a 16-section FDE checklist (problem and metrics, RICE, baseline, architecture, context layer, model selection, evals, autonomy/HITL, security, reliability, observability, deployment/AgentCore, responsible AI, handover, phases, open questions). |
+| [`fde-project-plan`](skills/fde-project-plan/SKILL.md) | Starts a new AI project the way a Forward Deployed Engineer would: first asks up to 10 questions to clarify the real need, then writes a `PROCESS.md` plan that covers every topic of the AI FDE course in 22 sections: problem and metrics, RICE, baseline, LLM fundamentals, model selection and open-weight models, workflow vs agent, multi-agent (team / swarm / fleet), RAG and context layer, tools and MCP, memory, evals, observability, autonomy and HITL, durable state, self-improvement, security and gateways, deployment and AWS Bedrock AgentCore, responsible AI, delivery and handover, a development-tooling check, phases and open questions. Topics that do not apply must still be listed with the reason. |
 
 ## Usage
 
