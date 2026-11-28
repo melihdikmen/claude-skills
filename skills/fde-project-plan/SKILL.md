@@ -7,7 +7,12 @@ description: "Use when starting a new customer or company AI project: asks quest
 
 This skill starts a new AI project the way a Forward Deployed Engineer would, before any code is written. Goal: understand the customer's real need, set measurable success criteria, choose the simplest architecture that works, and produce a plan that is safe, measurable and can be handed over.
 
-Every section below must appear in PROCESS.md. If a topic does not apply, keep the heading and write one line saying **why it is not needed** (e.g. "No RAG: all facts fit in the prompt"). Skipping a topic silently is not allowed.
+The goal is to move through an AI project without skipping anything. Every section below must appear in PROCESS.md, and each ends with a **Status** line:
+- **Use**: it is in scope; say in which phase.
+- **Not needed**: one line of reason (e.g. "No RAG: all facts fit in the prompt").
+- **Decide during development**: name the phase and the measurement or signal that will settle it (e.g. "Agentic RAG: decide in the RAG phase if recall@5 on hard questions < 0.8").
+
+Skipping a topic silently is not allowed. The plan does not have to settle every topic up front; deciding while building with the coding agent is fine, as long as the decision is recorded.
 
 ## Working rules
 
@@ -178,10 +183,11 @@ Under each heading write the decision **and its reasoning**; mark unknowns as "O
 ### 21. Phases
 - Each phase: tasks (checkboxes), what will be learned or decided, a "done" criterion, an owner
 - A commit and an eval run at the end of every phase; plan and status table kept in the repo
+- **Topic review at the start and end of each phase**: go through the topics marked "Decide during development" for this phase, decide with the measurement, and update their Status line in PROCESS.md (Use / Not needed + reason). No topic may still be undecided when the project is handed over
 
 ### 22. Open questions and risks
 - Unanswered questions with owners and due dates; top risks with mitigations
 
 ## Step 4: Summarize
 
-After writing PROCESS.md, give the user at most 5 bullets: the chosen use case, the architecture decision (workflow / single agent / multi-agent and why), the biggest risk, the open questions, and the "done" criterion of the first phase. Do not start Phase 1 without approval.
+After writing PROCESS.md, give the user at most 5 bullets: the chosen use case, the architecture decision (workflow / single agent / multi-agent and why), the biggest risk, the open questions and the topics left to "Decide during development" (with their phases), and the "done" criterion of the first phase. Do not start Phase 1 without approval.
