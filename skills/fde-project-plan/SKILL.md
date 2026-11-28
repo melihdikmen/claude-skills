@@ -112,37 +112,41 @@ For each topic below decide its status, with the decision **and its reasoning**;
 
 ### 8. Data, RAG and context layer
 - Context layer: what data means, how work is done, what the agent may see and do, where data comes from (data dictionaries, glossaries, manuals, access controls, lineage)
-- Provenance: source system, owner, last review date. Data quality is the hardest part; budget for it
+- Provenance: source system, owner, last review date; every tool answer names the file it came from, and the user can see it. Data quality is the hardest part; budget for it
 - Questions: is there a single authoritative source? Read or write? Where are the data boundaries? What permissions?
 - Four places, kept separate: gateway (security rules), context layer (business data), memory (agent notes), database (system of record)
+- The agent searches and reads the sections it needs instead of being handed whole documents; what it read shows on the work item's page
 - RAG if needed: chunking strategy, embeddings, semantic / hybrid search, citations. Agentic RAG (agent writes its own queries and decides how many searches) only if measured to help
 - Retrieval evals: recall@k, precision@k, MRR (recall usually matters more). For agentic RAG: were the right facts found?
 - Keep the layer light; heavy layers age within a year. Prompts stay in the applications
 
 ### 9. Tools and MCP
-- Each tool: narrow scope, clear description, read vs write, idempotent where it writes
+- Each tool: narrow scope, clear description, read vs write, idempotent where it writes; a refused tool call goes back to the model as a refusal
 - MCP: host, client, server; stdio locally, Streamable HTTP remotely; its main value is tool descriptions the LLM can use
 - When to skip MCP: your own agent with your own tools. Vet third-party MCP servers like any vendor
 - A single MCP gateway for company APIs, the context layer and tools like Jira, if several agents need them
 
 ### 10. Memory
-- Short-term (conversation history) vs long-term (persists across conversations, searched with tools, namespaced e.g. per customer)
+- Short-term (conversation history) vs long-term (persists across conversations, searched with tools, namespaced e.g. per customer, used only for that customer's later work)
 - Long-term types: semantic, preference, summary, episodic; start with one, add more only if tests show the need
+- The save to memory runs once, as its own step after the decision (so a restart doesn't write it twice)
 - Learning from experience: the agent updates its own markdown notes / memory; model weights do not change
 - What must not be stored (personal data, secrets)
 
 ### 11. Evaluation plan
 - Three kinds: direct measurement against labels, LLM-as-judge, human review
-- Labeled golden set: who labels it, how many examples, **dev / held-out split** (held-out only at phase ends)
-- Metric portfolio from model metrics up to noisier business outcomes: confusion matrix, per-class precision / recall, error cost matrix agreed with the business, Cohen's kappa (chance-corrected; a "most frequent label" model scores 0), cost and latency per task
+- Labeled golden set: who labels it, how many examples, **dev / held-out split** (held-out only at phase ends); sets that get harder (e.g. harder, even harder) and a security set
+- Metric portfolio from model metrics up to noisier business outcomes: confusion matrix, per-class precision / recall, error cost matrix agreed with the business, Cohen's kappa (chance-corrected; a "most frequent label" model scores 0), straight-through rate, cost and time per task, time for the whole run
 - LLM-as-judge: rubric, a different model or reference answers, agreement checked against human labels
 - Noise: repeat every experiment several times; a difference smaller than the noise is not an improvement; small sets are interpreted cautiously (robust tests need ~1,000+ examples)
-- Evals run in CI as a quality gate before release
+- Evals run in CI as a quality gate before release; results on a scoreboard, newest first, each example beside the human's decision
 - The answer key is kept away from the agent **by the architecture**, not by a prompt: labels in tables of their own that no agent operation reads, the agent's client has no function for scores or labels (a test checks this), eval copies never show in the real queue and are never paid, scoring happens in the backend
 - Live runs on the real model are capped (e.g. a `tiny` subset of five) and reseeded first, so a trial costs little
 
 ### 12. Observability
-- Traces, datasets, experiments and scores (Langfuse, LangSmith or the platform's own tool)
+- Traces, datasets, experiments and scores (Langfuse, LangSmith or the platform's own tool); one session per work item, every trace tagged with its run
+- Tokens and cost of every model call (e.g. OpenRouter `usage.cost`) and the time of every work item recorded with its run (leaving out waits for a human)
+- While the agent works, the user can see each step: what it looked up, where it came from, what it searched or saved in memory
 - Cost, latency and quality dashboards; usage and adoption metrics in production
 
 ### 13. Autonomy and human in the loop
@@ -159,7 +163,7 @@ For each topic below decide its status, with the decision **and its reasoning**;
 - If a graph runtime is used (e.g. LangGraph): state, nodes, edges (fixed / conditional), reducers for parallel updates, a checkpoint after every step, one thread per conversation / job, checkpoints stored outside the process (e.g. Postgres)
 - After a crash the running node restarts: idempotency keys, check the system of record, synchronous durability, test by killing the process
 - Rewinding to a checkpoint does not undo actions in the outside world
-- `interrupt()` for human approval; side effects in a separate node because the node re-runs on resume
+- `interrupt()` for human approval; the node re-runs from the top on resume, so nothing goes before `interrupt()` and side effects (e.g. paying) are in a separate node; the agent is told once the approval is saved, and the approval stands even if the agent can't be reached
 - Retries and rate-limit (429) handling, timeouts, fallbacks
 - Long-running jobs: respond immediately, continue in the background, status endpoint the app polls
 - One bad job never stops a run or stays stuck: a job that fails before it is decided goes back to be tried again, one that fails twice goes to a human; nothing is ever decided or paid twice; before finishing, check that no waiting job was missed
@@ -167,11 +171,11 @@ For each topic below decide its status, with the decision **and its reasoning**;
 ### 15. Self-improvement
 - Is there a real signal to learn from (user corrections, rejection reasons, outcomes)? If not, say so and defer
 - Improver: reads results and proposes a change to prompt, model or reasoning level; a human approves, evals decide
-- Keep or revert: keep only if one metric improves by more than the noise and no other metric clearly gets worse
+- Keep or revert: keep when it meets the objectives, at least one metric improves by more than its noise and none worsens past its tolerance; code decides
 - Limits: floors on critical metrics, a budget, an allowed-models list, human approval
 - Decide on held-out data to avoid overfitting to what the improver has seen
-- Recursive improvement (improving the improver) follows the same rules
-- Decision models that pick a grade instead of generating text can serve as fast, cheap judges
+- Recursive improvement (the improver improving its own recipe) follows the same rules
+- Decision models that pick a grade instead of generating text can serve as fast, cheap judges (e.g. a grade A–F and two yes/no checks)
 - The agent's configuration (instructions, model, reasoning level) and the improver's recipe are **versioned records** with a diff to the previous one and their held-out scores; each round has a spending limit; a proposed change never names a specific example
 
 ### 16. Security
@@ -211,7 +215,7 @@ For each topic below decide its status, with the decision **and its reasoning**;
 - Lifecycle: discovery, R&D, development, deployment, maintenance; the FDE bridges business and technical teams at every stage
 - Governance: steering group, project committee, working group; sponsor approval gate after each phase
 - Handover: knowledge transfer, joint measurement against the success criteria, ownership, escalation path; the customer must run the system without you (runbook / HANDOVER.md)
-- Adoption: training, champions, proof of accuracy, openness about usage. If nobody uses it, the project failed
+- Adoption: training, champions, proof of accuracy, openness about usage; it must look and work like the enterprise software the managers already trust. If nobody uses it, the project failed
 - Feedback to your own company: product gaps and reusable work
 - Between changes, each brief carries **notes from the last build**: where things are in the code and the traps found, so the next change starts informed
 
