@@ -1,18 +1,27 @@
 ---
 name: "fde-project-plan"
-description: "Use when starting a new customer or company AI project: asks questions first to clarify the real need, then writes a PROCESS.md plan that covers every topic of the AI FDE checklist (evals, architecture, multi-agent, RAG, memory, durable state, HITL, self-improvement, security, deployment, AgentCore, handover)."
+description: "Use when starting a new customer or company AI project: asks questions first to clarify the real need, then writes docs/PLAN.md, one file per topic, PROCESS.md and STATUS.md, covering every topic of the AI FDE checklist (evals, architecture, multi-agent, RAG, memory, durable state, HITL, self-improvement, security, deployment, AgentCore, handover)."
 ---
 
 # FDE project plan
 
 This skill starts a new AI project the way a Forward Deployed Engineer would, before any code is written. Goal: understand the customer's real need, set measurable success criteria, choose the simplest architecture that works, and produce a plan that is safe, measurable and can be handed over.
 
-The goal is to move through an AI project without skipping anything. Every section below must appear in PROCESS.md, and each ends with a **Status** line:
-- **Use**: it is in scope; say in which phase.
-- **Not needed**: one line of reason (e.g. "No RAG: all facts fit in the prompt").
-- **Decide during development**: name the phase and the measurement or signal that will settle it (e.g. "Agentic RAG: decide in the RAG phase if recall@5 on hard questions < 0.8").
+The goal is to move through an AI project without skipping anything. The skill writes four kinds of file:
 
-Skipping a topic silently is not allowed. The plan does not have to settle every topic up front; deciding while building with the coding agent is fine, as long as the decision is recorded.
+| File | What it holds |
+|---|---|
+| `docs/PLAN.md` | Short summary, the **topic status table** (every topic below, none left out), phases with verifiable success criteria, open questions and risks |
+| `docs/topics/<topic>.md` | One file per topic whose status is Use or Decide during development (e.g. `evals.md`, `swarm.md`, `security.md`, `durable-state.md`): decisions, reasoning, how it will be measured |
+| `PROCESS.md` | How the coding agent works on this repo: setup, checks, the plan-then-implement protocol, rules. It is not the plan |
+| `docs/STATUS.md` | Where each phase stands; updated at the end of every phase |
+
+Every topic in Step 3 gets a row in the status table with one of:
+- **Use**: in scope; name the phase and link its topic file.
+- **Not needed**: one line of reason (e.g. "No RAG: all facts fit in the prompt"); no topic file.
+- **Decide during development**: name the phase and the measurement or signal that will settle it (e.g. "Agentic RAG: decide in the RAG phase if recall@5 on hard questions < 0.8"); a short topic file with the options.
+
+Skipping a topic silently is not allowed. The plan does not have to settle every topic up front; deciding while building with the coding agent is fine, as long as the decision is recorded. Splitting topics into files lets the coding agent read only the topic a phase needs, which keeps its context small.
 
 ## Working rules
 
@@ -44,9 +53,9 @@ In order of priority:
 7. Is the work one request at a time, or many jobs in parallel / long-running batches?
 8. Who will operate the system after handover, and who escalates problems?
 
-## Step 3: Write PROCESS.md with these sections
+## Step 3: Work through every topic
 
-Under each heading write the decision **and its reasoning**; mark unknowns as "Open question".
+For each topic below decide its status, and for Use / Decide topics write `docs/topics/<topic>.md` with the decision **and its reasoning**; mark unknowns as "Open question". Topics 1–3 always go into `docs/PLAN.md`'s summary as well.
 
 ### 1. Problem, users and success criteria
 - Problem statement, users, current workflow
@@ -176,18 +185,37 @@ Under each heading write the decision **and its reasoning**; mark unknowns as "O
 - Adoption: training, champions, proof of accuracy, openness about usage. If nobody uses it, the project failed
 - Feedback to your own company: product gaps and reusable work
 
-### 20. Development tooling check
-- Only decide **whether** a coding agent (Claude Code, Codex, Cursor or similar) is needed to build this project, and why. Do not plan the tooling setup in detail
-- If one is used, note in one line: plan-first phases with success criteria, harden step (lint, type check, tests, hooks), a human reviews the code even when tests pass
+## Step 4: Write docs/PLAN.md
 
-### 21. Phases
-- Each phase: tasks (checkboxes), what will be learned or decided, a "done" criterion, an owner
-- A commit and an eval run at the end of every phase; plan and status table kept in the repo
-- **Topic review at the start and end of each phase**: go through the topics marked "Decide during development" for this phase, decide with the measurement, and update their Status line in PROCESS.md (Use / Not needed + reason). No topic may still be undecided when the project is handed over
+- **Summary**: problem, users, success criteria and the chosen use case (topics 1–3) in a few lines
+- **Topic status table**: topic, status, phase, link to the topic file, and for Decide topics the measurement that settles it
+- **Phases**, usually 5 or 6, each building on the last. Each phase has:
+  - tasks, and what will be learned or decided in it
+  - success criteria the coding agent can **verify itself**, each a checkbox: tests that pass, commands and their output, API calls and their responses, pages checked in the browser (e.g. with the Playwright MCP server), eval scores against a threshold
+  - a **topic review** at its start and end: go through the topics marked Decide for this phase, decide with the measurement, update the table and the topic file. No topic may still be undecided at handover
+  - a commit and an eval run at its end
+- **Open questions and risks**: owners and due dates; top risks with mitigations
 
-### 22. Open questions and risks
-- Unanswered questions with owners and due dates; top risks with mitigations
+## Step 5: Write PROCESS.md
 
-## Step 4: Summarize
+First decide whether a coding agent (Claude Code, Codex, Cursor or similar) is needed to build this project, and why; do not plan its setup in detail. If one is used, PROCESS.md tells it how to work:
 
-After writing PROCESS.md, give the user at most 5 bullets: the chosen use case, the architecture decision (workflow / single agent / multi-agent and why), the biggest risk, the open questions and the topics left to "Decide during development" (with their phases), and the "done" criterion of the first phase. Do not start Phase 1 without approval.
+- **Setup and checks**: install and run commands, one command that runs every check (lint, format, type check, unit tests with a coverage floor, end-to-end tests on their own servers and test data), a pre-commit hook. Where parts deploy separately (e.g. backend, context layer, agent runtime), a check that each imports with only its own dependency group
+- **Planning**: when asked to plan, write `docs/PLAN.md` as in Step 4, write no code, then stop and wait
+- **Implementing**: when asked to implement, build every phase in order; for each: build with tests, check every criterion and fix what fails, tick the criteria, update `docs/STATUS.md` and the topic files, commit (the hook runs the checks; fix and commit again if it fails)
+- **Rules**:
+  - tests with every change; tests never call a real model, they use a stub
+  - never lower a threshold, turn off a rule or exclude a file to get a green run; if a rule looks wrong, stop and ask
+  - never `git commit --no-verify`; never push unless asked
+  - do not open the labelled eval / held-out data; only seeding code reads it
+  - live runs on the real model only where the plan names them (they cost money and rate limits)
+  - platform constraints (e.g. scripts must work on Windows)
+- A human reviews the code even when every check passes
+
+## Step 6: Write docs/STATUS.md
+
+A table of phases (not started / in progress / done) with the date, the key measurements and anything left over. The coding agent keeps it up to date.
+
+## Step 7: Summarize
+
+After writing the files, give the user at most 5 bullets: the chosen use case, the architecture decision (workflow / single agent / multi-agent and why), the biggest risk, the open questions and the topics left to Decide (with their phases), and the "done" criterion of the first phase. Do not start Phase 1 without approval.
